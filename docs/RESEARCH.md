@@ -1052,3 +1052,27 @@ UPRO/TMF with bond filter, rotation top 1/top 2 2×, 52-week-high (both). Refere
   - Leveraged bond mixes lost 35–64% in 2022, as predicted.
 - **Candidates for forward paper (both pre-registered here and passing A and B):** 8b and 4b. F2's version (4a)
   did not pass A (beat SPY only 5 of 10 years). The owner decides which bar applies (ADR 0003 stands until then).
+
+## G6. Dividend ("yield") strategies and reinvesting. Registered 2026-11-30, before running
+- **Why:** the owner asked whether stock yield, with everything reinvested, could grow the account faster.
+- **Already true, stated before running:** every stock backtest here uses `adjustment=all` prices, so dividends
+  are already reinvested on the ex-date in all earlier results. Yield is not extra money on top of those numbers.
+- **Part 1, reinvest vs take the cash:**
+  - For each ETF, compare the total return (dividend-adjusted bars) with the price-only return (split-adjusted bars
+    fetched from Alpaca), with dividends either reinvested or kept as cash earning nothing.
+  - Reported per year and from 2017 on $200. No pass/fail; this measures what reinvesting is worth.
+- **Part 2, do yield strategies earn more?** Each ETF is bought and held, total return, 5 bps, scored by calendar
+  year exactly like G5 (bars A/B/C, same SPY years; years before an ETF existed are left out, and the "beats SPY"
+  count is over the years it has).
+  - **High yield:** SCHD, VYM, HDV, SPYD.
+  - **Dividend growth:** DGRO, VIG, NOBL.
+  - **Covered-call income:** QYLD, XYLD, JEPI, DIVO.
+  - **Very high yield / credit:** SDIV, PFF, HYG.
+  - **Real estate:** VNQ, O.
+  - **Cash yield:** SGOV, BIL.
+- **Prior, stated now:**
+  - Dividends lower the share price by the same amount on the ex-date (Miller & Modigliani 1961), so a high yield
+    is not higher return by itself. Investors often treat dividends as free income anyway (Hartzmark & Solomon
+    2019).
+  - Covered-call funds sell away upside (Israelov & Nielsen 2015).
+  - In a tech-led decade, expect most of these to lag SPY; this is checked, not assumed.
