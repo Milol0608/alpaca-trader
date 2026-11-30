@@ -1213,5 +1213,5 @@ money from 2025 on (−1.6% to −8.8% a trade). FAIL.
   Mondays. No refits, no new thresholds.
 - **Review:** 2027-11-30, or earlier once the X > 2% "all" variant has 40 post-registration trades. It earns a paper
   slot only if that variant's mean net trade is > 0 with the bootstrap 95% CI above zero.
-- **Expected pace, stated now:** about 6 qualifying Mondays a year at X > 2% (60 since 2020-09), so a 40-trade
-  verdict may take years. This is a cheap watch, not a strategy.
+- **Expected pace, stated now:** about 10 qualifying Mondays a year at X > 2% (60 since 2020-09), so a 40-trade
+  verdict takes about 4 years. This is a cheap watch, not a strategy.
