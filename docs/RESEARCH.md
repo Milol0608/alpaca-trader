@@ -1111,3 +1111,14 @@ Also failing: SPYD, NOBL, XYLD, JEPI, PFF, HYG, O, SGOV (median years 3–10%).
 - **Taxes (not modelled):** in a real taxable account dividends are taxed every year even when reinvested; that
   widens the gap further for high-yield funds.
 - **Verdict:** not a growth strategy for this account. No change.
+
+## F3. Forward paper test of the two sturdiest G5 passes. Registered 2026-11-30 (replaces F2)
+- **F2 withdrawn:** its version (G4 30% mom + 16% sleeve) failed the bar the owner adopted (ADR 0004).
+- **Arms, $200 each, paper only, exactly as simulated in G5:**
+  - **8b:** 25% BTC+ETH trend (daily check, ~140-day average) + 75% SPY.
+  - **4b:** 50% momentum 12-1 top 20 + 50% vol-targeted S&P sleeve (25%, L20, cap 2), weekly.
+- **Where:** to be decided by the owner (a second Alpaca paper account, or replacing the momentum account).
+  Needs a check that Alpaca paper supports the crypto leg.
+- **Review at 12 months** (one "year" of the ADR 0004 test): an arm keeps its place if it beat SPY over the year and
+  lost no more than 40%. Stopped early if it falls 30% from its peak. One year can't prove skill; it checks that
+  live trading matches the simulation within costs.

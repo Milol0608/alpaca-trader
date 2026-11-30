@@ -36,6 +36,9 @@ and should say what they change against this list.
 strategy; V1 gap logger (unmerged branch); K7/K8 screens in progress (results go to v1.x).
 
 ## Owner decisions (2026-11-24)
+- **Stock bar since 2026-11-30 (ADR 0004, supersedes 0003): profit-first.** Scored by calendar year: median year ≥
+  SPY's + 5 pts, beats SPY in ≥ 60% of years, no year below −40%. Forward test F3 (25% crypto trend + 75% SPY;
+  50% momentum + 50% vol sleeve) awaits the owner's choice of paper account. The original bar below is history.
 - **The goal every test is judged against:** beat buy-and-hold SPY after costs, *risk-adjusted* (higher Sharpe),
   out of sample, with a **worst drop under 35%** (about SPY's own worst in the test period). For Kalshi: beat the
   market price after real fees, out of sample. "X% in a month" is not a goal; a backtest showing it is a bug.
@@ -210,8 +213,8 @@ that pauses rather than stops; market making with resting orders (0% maker fee);
 - **G5 year-by-year tournament (2026-11-25):** 21 versions × 10 calendar years. Under the profit-first bar (A: median
   year ≥ SPY+5, beats SPY ≥ 6/10 years, no year < −40%), 5 pass. Most robust: **25% crypto trend + 75% SPY**
   (median 36% vs SPY 18%, 8/10, worst −18%; also passes ADR 0003, but only with daily checks) and **50% momentum +
-  50% vol-targeted S&P** (median 31%, 8/10, worst −21%). **Pending owner decision:** which bar governs, and where
-  forward paper arms run.
+  50% vol-targeted S&P** (median 31%, 8/10, worst −21%). **Decided 2026-11-30:** profit-first bar (ADR 0004).
+  Pending: where forward paper arms run.
 - **G6 dividend / income ETFs (2026-11-30): 0 of 19 pass.** Best (SCHD/DGRO/VIG) ≈ $630 vs SPY $698 from $200;
   the highest yields (QYLD, SDIV) lost 30–68% of price. Dividends are already reinvested in every backtest.
 - **D1 Kalshi decider (trained model, with/without forecasts): FAIL.** With forecasts it made $26.51 vs B1's $13.20

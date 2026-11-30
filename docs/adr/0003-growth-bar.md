@@ -1,7 +1,7 @@
 # 0003: A growth bar for new stock tests
 
 ## Status
-Accepted 2026-11-25 (owner chose "Growth bar, 40% drop" when asked). Applies to tests registered from G2 on.
+Superseded by ADR 0004 on 2026-11-30. (Was: accepted 2026-11-25, owner chose "Growth bar, 40% drop".)
 Earlier results keep the bar they were registered with.
 
 ## Context
