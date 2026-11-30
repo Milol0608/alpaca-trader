@@ -1122,3 +1122,51 @@ Also failing: SPYD, NOBL, XYLD, JEPI, PFF, HYG, O, SGOV (median years 3–10%).
 - **Review at 12 months** (one "year" of the ADR 0004 test): an arm keeps its place if it beat SPY over the year and
   lost no more than 40%. Stopped early if it falls 30% from its peak. One year can't prove skill; it checks that
   live trading matches the simulation within costs.
+
+## N-series: new strategies in small corners. Registered 2026-11-30, before running
+- **Why:**
+  - The owner wants strategies that aren't textbook. Published anomalies lose about half their return after
+    publication (McLean & Pontiff 2016), but invented ones carry a bigger overfitting risk.
+  - So: niches too small or too odd for large funds, exact rules fixed here, every variant reported, and judged by
+    the median variant.
+- **Data:**
+  - Coinbase daily candles (UTC days) for the 32 coins Alpaca trades against USD (stablecoins and PAXG excluded).
+  - Alpaca daily stock bars.
+- **Costs:** 30 bps per side for crypto (Alpaca taker 25 bps plus spread), 10 bps per side for stocks.
+- **Known bias, stated now:** the coin list is today's survivors (dead coins aren't on it), which flatters any
+  crypto backtest. A pass earns a paper test only.
+- **Memecoins** = DOGE, SHIB, PEPE, BONK, WIF, TRUMP.
+
+### N1. Crypto momentum across coins, with and without memecoins, with exit rules
+- **Universe:** a coin is eligible once it has 140 days of history. Every Monday (UTC), hold the top N coins by
+  L-day return, equal weight, but only while BTC is above its 140-day average; otherwise all cash.
+- **Exits, checked daily:** a stop sells a coin that falls 25% from its peak since bought; a take-profit sells a
+  coin up 50% from entry. The money waits in cash until the next Monday.
+- **Grid:** L {14, 28} × N {3, 5} × exits {none, stop, take-profit, both} × universe {all, without memecoins} =
+  32 variants.
+- **Scored as a 25% slice next to 75% SPY** (rebalanced monthly; SPY flat on weekends), by calendar year under
+  ADR 0004. Reference: 8b (25% BTC+ETH trend + 75% SPY).
+- **Pass:** the median variant passes ADR 0004 **and** beats 8b's median year, with ≥ 2/3 of variants passing.
+  Memecoins "help" only if the median with-meme variant beats the median without-meme variant in both halves
+  (before / from 2023-01-01). Exits "help" only if the median stop / take-profit variant beats the median no-exit
+  variant in both halves.
+
+### N2. BTC leads memecoins (lead-lag)
+- **Idea:** retail money reaches memecoins after a BTC move, so a BTC jump that memecoins haven't matched yet may
+  be followed by memecoins catching up.
+- **Rule:** at a UTC day's close, if BTC's 3-day return > X and the equal-weight basket of eligible memecoins has
+  risen less than BTC over those 3 days, buy the basket at the next open and hold H days.
+- **Grid:** X {3%, 5%, 8%} × H {1, 3, 5} = 9 variants. Overlapping signals are skipped while a trade is open.
+- **Pass (median variant):** mean net trade > 0 with the trade-bootstrap 95% CI above zero, positive in both
+  halves (before / from 2025-01-01, since memecoin history is short), and ≥ 40 trades.
+
+### N3. Weekend BTC move, Monday crypto stocks
+- **Idea:** BTC trades all weekend; crypto stocks reopen Monday. If Monday's open under-reacts to the weekend move,
+  the stocks keep drifting the same way during Monday.
+- **Rule:** weekend move = BTC close on Sunday (UTC) / close on Friday (UTC) − 1. If it is > X, buy an
+  equal-weight basket at Monday's open and sell at Monday's close (Tuesday when Monday is a holiday).
+- **Basket:** MSTR, MARA, RIOT, CLSK, COIN (each once listed); from 2020-09-01 (MSTR's bitcoin treasury start).
+- **Grid:** X {2%, 4%, 6%} × basket {all, MSTR + COIN only, miners MARA/RIOT/CLSK} = 9 variants.
+- **Pass:** the same as N2, with halves split at 2023-07-01.
+- **Also reported:** whether big weekend *drops* are followed by a Monday rebound. This can't be traded short, and
+  it is not judged.
