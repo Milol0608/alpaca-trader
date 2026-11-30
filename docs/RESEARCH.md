@@ -1170,3 +1170,38 @@ Also failing: SPYD, NOBL, XYLD, JEPI, PFF, HYG, O, SGOV (median years 3–10%).
 - **Pass:** the same as N2, with halves split at 2023-07-01.
 - **Also reported:** whether big weekend *drops* are followed by a Monday rebound. This can't be traded short, and
   it is not judged.
+
+## N1–N3 result: **all three FAIL as registered; N3 points the right way but is too thin to prove**
+Run with `uv run python -m trader.backtest.n_series`. Fix before the reported run: the cached BTC/ETH candles
+ended 2026-11-23 while the new coins ran to 2026-11-29; both were refreshed so every coin covers the same dates.
+
+**N1, crypto momentum as a 25% slice + 75% SPY (32 variants):**
+- Median variant: median year 24%, beats SPY 5/10, worst year −22%. 4 of 32 pass ADR 0004 (all L28 top 3 with
+  memecoins: median 31–34%). The grid fails (needs 2/3 passing).
+- **No variant beats the plain BTC+ETH trend slice (8b):** median 37%, worst −18%. Rotating into whichever coins
+  rose most adds turnover and no return.
+- **Memecoins:** from 2023 the with-meme median was +45% vs +37% without, but before 2023 +501% vs +505%.
+  Registered test (both halves) not met. Caveat: before 2023 the only memecoins with Coinbase data were DOGE (from
+  2021-06) and SHIB (from 2021-09), so that half barely tests them.
+- **Stop-loss / take-profit exits:** they lowered returns in both halves, in every combination (median
+  from-2023: none +46%, stop +43%, take-profit +42%, both +39%). Selling crypto after a 25% fall or a 50% gain cut
+  the winners more than the losers, the same lesson as the stock stops.
+
+**N2, BTC leads memecoins (9 variants):** median trade +0.04% after costs, CI [−1.6%, +2.1%]. Every variant lost
+money from 2025 on (−1.6% to −8.8% a trade). FAIL.
+
+**N3, big weekend BTC move → buy crypto stocks Monday open, sell at the close (9 variants):**
+
+| BTC weekend move | trades | mean Monday trade (net) | 95% CI | 2020-09 → 2023-06 | 2023-07 → now |
+|---|---|---|---|---|---|
+| > +2% (all 5 stocks) | 60 | +0.88% | [−0.44%, +2.17%] | −0.05% | +2.01% |
+| > +4% (all 5 stocks) | 19 | +1.51% | [−1.61%, +4.68%] | +1.26% | +2.24% |
+| > +4% (MSTR+COIN) | 19 | +2.14% | [−0.96%, +5.28%] | +2.19% | +2.00% |
+| > +6% (any) | 8 | +0.5 to +0.8% | very wide | | −11 to −13% |
+
+- 6 of 9 variants average positive; the median is +0.88% a trade, positive in both halves. But it has only 19
+  trades, and no CI is above zero. FAIL under the registered bar.
+- Not judged: after weekend BTC *drops* of more than 4%, the basket rose +2.37% on Monday (17 cases), which looks
+  like a Monday rebound, not an under-reaction.
+- **Verdict:** nothing adopted. N3 is the one lead worth watching. A zero-cost way to keep testing it is to log
+  each Monday's outcome forward (no orders), but that needs its own registration and is not started.
