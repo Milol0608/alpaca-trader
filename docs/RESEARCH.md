@@ -1236,3 +1236,11 @@ money from 2025 on (−1.6% to −8.8% a trade). FAIL.
 - **Reading:** most of crypto's edge came from the 2017 and 2020–21 booms. The momentum + vol-targeted S&P mix (4b)
   is the most robust strategy we have. Both F3 arms stay as registered, and nothing changes in the forward test.
   Script: `trader/backtest/projections.py` (now also writes the 2022+ projections).
+
+## F3 amendment (2026-11-30): third arm 8a, by owner decision (ADR 0005)
+- Arms are now **8a** (100% BTC+ETH trend, cash when off), **8b** and **4b**, each in its own $200 paper account.
+- 8a failed the bar on 2018+ (beat SPY 5 of 9 years) and is on paper as an owner override, not a pass. Same review
+  rules as the other arms.
+- Disclosed at start: on the backtest, 4b is 32% below its June 2026 peak right now ($858 → $586 on $200 from
+  2023). Each new account counts its own peak from day one, so this doesn't trigger the stop, but 4b starts during
+  a drawdown.

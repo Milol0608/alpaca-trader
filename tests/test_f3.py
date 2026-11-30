@@ -58,3 +58,17 @@ def test_8b_plan_fits_in_cash_with_the_higher_order_cap() -> None:
     p = plan(200.0, 200.0, {}, weights_8b({"BTC/USD": True, "ETH/USD": True}), max_order_pct=0.80)
     assert {o.symbol for o in p.buys} == {"SPY", "BTC/USD", "ETH/USD"}
     assert sum(o.notional for o in p.buys) <= 196.0 + 1e-9
+
+
+def test_8a_is_all_crypto_and_cash_when_off() -> None:
+    from trader.f3 import weights_8a
+    assert weights_8a({"BTC/USD": True, "ETH/USD": True}) == {"BTC/USD": 0.5, "ETH/USD": 0.5}
+    assert weights_8a({"BTC/USD": False, "ETH/USD": True}) == {"ETH/USD": 0.5}   # BTC's half stays cash
+    assert weights_8a({"BTC/USD": False, "ETH/USD": False}) == {}
+
+
+def test_8a_all_cash_with_both_coins_off_does_not_churn() -> None:
+    off = {"BTC/USD": False, "ETH/USD": False}
+    due, why = due_8b(set(), date(2026, 12, 1), off, date(2026, 12, 2))
+    assert not due, why                                    # holding only cash is the right state
+    assert due_8b(set(), date(2026, 12, 1), {"BTC/USD": True, "ETH/USD": False}, date(2026, 12, 2))[0]

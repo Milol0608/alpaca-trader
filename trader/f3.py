@@ -3,6 +3,8 @@
   uv run python -m trader.f3 --arm 8b [--dry-run]
   uv run python -m trader.f3 --arm 4b [--dry-run]
 
+8a: 100% BTC+ETH trend, 50/50, each coin held while above its 140-day average, else cash (added by the owner on
+    2026-11-30 although it failed the profit-first bar without 2017; ADR 0005). Same trading rule as 8b.
 8b: 25% BTC+ETH trend (each held while its last daily close is above its 140-day average; Coinbase candles, the
     same source as the backtest) + 75% SPY. Trades when the account is empty, when a coin's signal flips, and on the
     first run of each month (back to 12.5 / 12.5 / 75).
@@ -53,6 +55,10 @@ def coin_on(closes: list[float], days: int = CRYPTO_SMA_DAYS) -> bool | None:
     return bool(c[-1] > c.mean())
 
 
+def weights_8a(on: dict[str, bool]) -> dict[str, float]:
+    return {pair: 0.5 for pair, ok in on.items() if ok}
+
+
 def weights_8b(on: dict[str, bool]) -> dict[str, float]:
     w = {pair: 0.125 for pair, ok in on.items() if ok}
     w["SPY"] = 0.75
@@ -93,9 +99,10 @@ def first_fill_day(orders: list[dict], tag: str) -> date | None:
 
 
 def due_8b(held: set[str], last: date | None, on: dict[str, bool], today: date) -> tuple[bool, str]:
+    """Also used by 8a. An 8a account with every coin off holds only cash, which is correct, not 'empty'."""
     want = {p for p, ok in on.items() if ok}
     held_coins = held & set(COINS)
-    if not held:
+    if not held and want:
         return True, "the account holds nothing"
     if held_coins != want:
         return True, f"crypto signal changed (hold {sorted(held_coins) or 'none'}, want {sorted(want) or 'none'})"
@@ -140,7 +147,7 @@ def momentum_picks(ctx, etfs: set[str], fractionable: set[str], today: date) -> 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arm", choices=["8b", "4b"], required=True)
+    ap.add_argument("--arm", choices=["8a", "8b", "4b"], required=True)
     ap.add_argument("--dry-run", action="store_true", help="plan orders but don't send them")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -150,7 +157,8 @@ def main() -> None:
         raise SystemExit("trader.f3 only runs with MODE=paper")
     tag = f"f3{args.arm}"
     today = datetime.now(NY).date()
-    label = {"8b": "25% crypto trend + 75% SPY", "4b": "50% momentum + 50% vol-targeted S&P"}[args.arm]
+    label = {"8a": "100% crypto trend (BTC+ETH)", "8b": "25% crypto trend + 75% SPY",
+             "4b": "50% momentum + 50% vol-targeted S&P"}[args.arm]
     lines = [f"# F3 arm {args.arm}: {label} — {today} ({'dry run' if args.dry_run else 'paper orders'})", ""]
 
     with client_from_settings(s, allow_orders=True) as client:
@@ -165,14 +173,14 @@ def main() -> None:
                   f"Market {'open' if clock.get('is_open') else 'closed'}.", ""]
         end = today - timedelta(days=1)
 
-        if args.arm == "8b":
+        if args.arm in ("8a", "8b"):
             on = {pair: coin_on(coinbase_closes(prod, today)) for pair, prod in COINS.items()}
             if any(v is None for v in on.values()):
                 raise SystemExit(f"not enough crypto history for the {CRYPTO_SMA_DAYS}-day average: {on}")
             lines.append("Crypto signals (last close vs 140-day average): "
                          + ", ".join(f"{p} {'ON' if v else 'off'}" for p, v in on.items()))
             due, why = due_8b(set(held), last, on, today)
-            weights = weights_8b(on)
+            weights = weights_8a(on) if args.arm == "8a" else weights_8b(on)
             spy_hist = fetch_daily(client, ["SPY"], today - timedelta(days=400), end, s.data_feed)
         else:
             etfs = load_etfs(s.etfs_file)

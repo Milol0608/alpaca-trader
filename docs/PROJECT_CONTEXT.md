@@ -39,7 +39,8 @@ strategy; V1 gap logger (unmerged branch); K7/K8 screens in progress (results go
 - **Stock bar since 2026-11-30 (ADR 0004, supersedes 0003): profit-first.** Scored by calendar year: median year ≥
   SPY's + 5 pts, beats SPY in ≥ 60% of years, no year below −40%. Forward test F3 (25% crypto trend + 75% SPY;
   50% momentum + 50% vol sleeve) is built (`trader/f3.py`, jobs in the daily `paper` workflow, one new $200 paper
-  account per arm); it starts once the owner adds the ALPACA_F3_* secrets (docs/HOSTING.md). The original bar below is history.
+  account per arm), plus a third arm **8a** (100% crypto trend) added by the owner although it failed the bar (ADR 0005).
+  Three new paper accounts; it starts once the owner adds the ALPACA_F3_8A/8B/4B secrets (docs/HOSTING.md). The original bar below is history.
 - **The goal every test is judged against:** beat buy-and-hold SPY after costs, *risk-adjusted* (higher Sharpe),
   out of sample, with a **worst drop under 35%** (about SPY's own worst in the test period). For Kalshi: beat the
   market price after real fees, out of sample. "X% in a month" is not a goal; a backtest showing it is a bug.
