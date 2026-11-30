@@ -1205,3 +1205,13 @@ money from 2025 on (−1.6% to −8.8% a trade). FAIL.
   like a Monday rebound, not an under-reaction.
 - **Verdict:** nothing adopted. N3 is the one lead worth watching. A zero-cost way to keep testing it is to log
   each Monday's outcome forward (no orders), but that needs its own registration and is not started.
+
+## F4. Forward log of N3 (weekend BTC → Monday crypto stocks). Registered 2026-11-30, no money
+- **What:** the N3 rule exactly as registered, scored only on Mondays **after 2026-11-30**. Nothing trades.
+- **How:** no live job is needed. Every input (Coinbase daily BTC closes, Alpaca daily stock open/close) is public
+  and rebuildable, so at review `trader.backtest.n_series`'s N3 code is re-run restricted to post-registration
+  Mondays. No refits, no new thresholds.
+- **Review:** 2027-11-30, or earlier once the X > 2% "all" variant has 40 post-registration trades. It earns a paper
+  slot only if that variant's mean net trade is > 0 with the bootstrap 95% CI above zero.
+- **Expected pace, stated now:** about 6 qualifying Mondays a year at X > 2% (60 since 2020-09), so a 40-trade
+  verdict may take years. This is a cheap watch, not a strategy.
