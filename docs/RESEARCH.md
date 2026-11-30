@@ -1244,3 +1244,85 @@ money from 2025 on (−1.6% to −8.8% a trade). FAIL.
 - Disclosed at start: on the backtest, 4b is 32% below its June 2026 peak right now ($858 → $586 on $200 from
   2023). Each new account counts its own peak from day one, so this doesn't trigger the stop, but 4b starts during
   a drawdown.
+
+## M-series: a model per strategy, and the reduced plan. Registered 2026-11-30, before running
+- **Why:** the owner asked whether a learned model, trained separately for each strategy (including LSTM/GRU), makes
+  each strategy better, and for everything proposed to be tested.
+- **The review council** (statistician, ML practitioner, Kalshi specialist, operations) advised that "test
+  everything, pick the best 5" mostly selects luck.
+- **Owner's decision:** run both, and pick only after the results are in.
+- **Two tiers, fixed now:**
+  - **Confirmatory (MR, the reduced plan):** only MR passes count as passes.
+  - **Exploratory (MX, the full plan):** every cell reported, with luck checks. An MX result on its own never earns
+    a paper slot. It can only nominate a hypothesis for a later pre-registered test.
+- **Models (same five everywhere, fixed settings, no tuning):**
+  - L: logistic regression, C = 1.
+  - G: gradient-boosted trees, depth 3, 200 rounds, learning rate 0.05.
+  - N: small neural net (32-16 units) with early stopping.
+  - LSTM and GRU: 1 layer, 16 units, 60-step sequences, 30 epochs, Adam 1e-3.
+  - Neural models are averaged over 5 seeds, and the spread across seeds is reported.
+  - Features are standardised on the training window only.
+
+### MX-A: Alpaca, every strategy gets its own "hold or step aside" model
+- **Strategies (25):**
+  - the 21 G5 versions, plus the paper account's momentum 12-1;
+  - the baselines reversal 5d, low vol 60d and trend ETFs 200d;
+  - 4b, 8b and 8a are among the G5 versions.
+  - Each is run through the unchanged G5 engine and costs to get its daily value series.
+- **Decision:** at each week's last close the strategy's own model says hold it next week or sit in BIL. The target
+  is "the strategy's next-week return beats BIL's".
+- **Features:**
+  - Sequence models: the strategy's and SPY's last 60 daily returns.
+  - Tabular models: strategy and SPY returns over 5/20/60 days, 20/60-day volatility, drawdown from the 252-day peak.
+  - Each switch costs the strategy's own bps on the full value.
+- **Walk-forward:** for each test year 2019–2026, train on all weeks before that year (2017-03 on); first test year
+  2019. The plain strategy is scored on the same 2019–2026 years.
+- **Reported:** every strategy × model cell's yearly returns, $200 paths, ADR 0004 bar on 2019–2026, and "beats its
+  own plain strategy" (higher median year and higher in ≥ 5 of 8 years).
+
+### MX-K: Kalshi, every rule gets its own "take or skip" model
+- **Rules (5, current and past):**
+  - B1 (8pm favourites at the bid);
+  - D1 universe (8pm favourite bids and longshot NO bids);
+  - K6 (8am favourites at the bid);
+  - K3 lows (8pm favourites at the bid on daily lows);
+  - taker favourites at the 8pm ask (daily highs; the taker side the v1 shadow bot uses).
+- **For each rule:** among its candidate orders that fill (the "through" rule; takers always fill), the model
+  predicts P(win). The order is taken only if the predicted value beats its price (plus the fee for takers).
+- **Features:**
+  - Tabular: D1's (logit mid, spread, month, city, and for highs the GFS/ECMWF forecast features).
+  - Sequence: the market's last 24 hourly trade-price and volume steps before the decision, from the tape.
+- **Split:** train before 2026-08-01, judge on 2026-08-01 → 2026-11-24, as in D1.
+- **Reported:** ¢/fill with event-bootstrap CI, $ at 1 contract, $ at ¼ Kelly from $100, each against the plain rule.
+
+### MR: the confirmatory tests (each passes or fails on its own)
+- **MR1, B1 with a per-order contract cap:**
+  - Choose the cap from {20, 50} on Mar–Jul 2026, judge it on Aug–Nov. Use ¼ Kelly from $1,000 (where G1 showed
+    losses begin).
+  - **Pass:** ¢/contract > 0 with the CI above zero, and Aug–Nov $ ≥ uncapped ¼ Kelly from $1,000.
+- **MR2, calendar timing with leverage (ADR 0004 bar, calendar years 2018–2026):**
+  - Turn-of-month: hold the fund from the month's last trading day's open to the 3rd trading day's close, else BIL.
+    Funds {SPY, SSO, UPRO}.
+  - Overnight: buy at the close, sell at the next open. Funds {SPY, SSO, UPRO}. 5 bps per side.
+  - 6 variants; the grid passes if its median variant passes.
+- **MR3, Kalshi video-game markets:** a K1-style screen. Is the favourite (≥ 65¢ at the day-before snapshot) priced
+  below its win rate? Needs ≥ 100 markets; otherwise NOT ENOUGH DATA.
+- **MR4, B1 adverse-selection model:**
+  - Logistic and GBM, using only what's known at 8pm (spread, 24h price change, 24h volume, distance of the
+    forecast from the bucket edge).
+  - Skip B1 bids it scores as likely losers.
+  - **Pass:** Aug–Nov $ at 1 contract above plain B1, with the bootstrap CI of the difference above zero.
+  - Both models are reported; the pass bar is Bonferroni-adjusted for 2.
+- **MR5, models on the three working strategies (B1, 4b, 8b):** the MX models restricted to these, judged with a
+  multiple-testing adjustment for the 15 cells (Bonferroni). It passes only if it beats the plain strategy.
+
+### Luck checks and the picking rule (fixed before results)
+- **Luck checks:**
+  - Deflated Sharpe (Bailey & López de Prado 2014) over all MX-A cells.
+  - Probability of backtest overfitting (CSCV, Bailey et al. 2017) over the 8 yearly blocks.
+  - Each is reported next to the raw profit.
+- **Picking rule:**
+  - Owner's choice, after results.
+  - Candidates are MR passes and plain strategies that already passed. No fixed number; a slot may stay empty.
+  - At most one pick per group of strategies whose weekly returns correlate above 0.8.
+  - An MX-only result is never picked directly.
