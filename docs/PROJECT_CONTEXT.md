@@ -212,6 +212,8 @@ that pauses rather than stops; market making with resting orders (0% maker fee);
   (median 36% vs SPY 18%, 8/10, worst −18%; also passes ADR 0003, but only with daily checks) and **50% momentum +
   50% vol-targeted S&P** (median 31%, 8/10, worst −21%). **Pending owner decision:** which bar governs, and where
   forward paper arms run.
+- **G6 dividend / income ETFs (2026-11-30): 0 of 19 pass.** Best (SCHD/DGRO/VIG) ≈ $630 vs SPY $698 from $200;
+  the highest yields (QYLD, SDIV) lost 30–68% of price. Dividends are already reinvested in every backtest.
 - **D1 Kalshi decider (trained model, with/without forecasts): FAIL.** With forecasts it made $26.51 vs B1's $13.20
   on Aug–Nov at 1 contract, but its 95% range includes zero. B1 stays. Could be shadow-logged.
 - **D2 stock decider: D2a (no news) FAIL**, worse than plain momentum. **D2b (GDELT news) not run:** GDELT blocked

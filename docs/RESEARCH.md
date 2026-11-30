@@ -1076,3 +1076,38 @@ UPRO/TMF with bond filter, rotation top 1/top 2 2×, 52-week-high (both). Refere
     2019).
   - Covered-call funds sell away upside (Israelov & Nielsen 2015).
   - In a tech-led decade, expect most of these to lag SPY; this is checked, not assumed.
+
+## G6 result: dividend / income strategies: **0 of 19 pass any bar; reinvesting is already in every result**
+Run with `uv run python -m trader.backtest.g6_dividends`. $200 from 2017-03-01 (JEPI, SGOV from 2020-05).
+Bug caught before reporting: the first run counted small day-to-day feed mismatches as dividends (only positive ones),
+inflating yields (SCHD 5.9% instead of 3.4%). Fixed by keeping the mismatches signed, so the noise cancels, and
+measuring yearly yield from endpoints. The table is the corrected run.
+
+| ETF | yield/yr | median year (SPY 18%) | beats SPY | worst year | $200 reinvested | cash out | price only |
+|---|---|---|---|---|---|---|---|
+| SPY | 1.5% | 18% | — | −18% | **$698** | $651 | $602 |
+| SCHD | 3.3% | 13% | 4/10 | −6% | $631 | $554 | $455 |
+| DGRO | 2.3% | 15% | 4/10 | −8% | $634 | $576 | $506 |
+| VIG | 1.8% | 14% | 4/10 | −10% | $631 | $585 | $526 |
+| VYM | 3.0% | 11% | 2/10 | −6% | $530 | $471 | $395 |
+| HDV | 3.6% | 11% | 3/10 | −6% | $499 | $433 | $350 |
+| DIVO | 5.1% | 13% | 2/10 | −3% | $555 | $469 | $337 |
+| QYLD | 11.8% | 10% | 1/10 | −19% | $432 | $334 | **$141** |
+| SDIV | 10.8% | 3% | 2/10 | −21% | $175 | $171 | **$64** |
+| VNQ (REITs) | 3.8% | 4% | 2/10 | −26% | $321 | $297 | $220 |
+| BIL (T-bills) | 2.3% | 2% | 2/10 | 0% | $252 | $246 | $200 |
+
+Also failing: SPYD, NOBL, XYLD, JEPI, PFF, HYG, O, SGOV (median years 3–10%).
+
+- **Higher yield came with lower total return.** The highest payers (QYLD, SDIV, XYLD) paid 9–12% a year while
+  their share prices fell 20–68%: the payout comes out of the price (Miller–Modigliani), and covered calls sell
+  away the upside.
+- **Reinvesting is worth having but modest:** SPY $698 vs $651 taking the cash; SCHD $631 vs $554. Every earlier
+  backtest already reinvests (adjusted prices), so this adds nothing new to G5's numbers.
+- **What yield does buy is a smaller fall:** in 2022 SCHD −3%, HDV +7%, DIVO −1% vs SPY −18%. It's a defensive
+  trait, not a growth one. It cost about 5 points a year in the typical year in this decade.
+- **Cash yield matters for idle money only:** T-bills paid 4–5% in 2023–25. The G-strategies already park
+  "off" money in BIL.
+- **Taxes (not modelled):** in a real taxable account dividends are taxed every year even when reinvested; that
+  widens the gap further for high-yield funds.
+- **Verdict:** not a growth strategy for this account. No change.
