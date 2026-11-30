@@ -179,7 +179,7 @@ def score(yr: dict[str, float], spy_yr: dict[str, float]) -> dict:
     mine, bench = [yr[y] for y in ys], [spy_yr[y] for y in ys]
     med, beats, worst = float(np.median(mine)), sum(a > b for a, b in zip(mine, bench)), min(mine)
     ok = med >= float(np.median(bench)) + 0.05 and beats >= 0.6 * len(ys) and worst >= -0.40
-    return {"median_year": med, "beats": beats, "years": len(ys), "worst_year": worst, "pass": ok}
+    return {"median_year": med, "beats": beats, "n_years": len(ys), "worst_year": worst, "pass": ok}
 
 
 # ---------------------------------------------------------------- N2 / N3 helpers
@@ -292,7 +292,7 @@ def main() -> None:
     ref_sc = score(ref_yr, spy_yr)
     print(f"  {'SPY':<38}" + "".join(f"{v:>7.0%}" for v in spy_yr.values()))
     print(f"  {'8b ref (BTC+ETH trend)':<38}" + "".join(f"{v:>7.0%}" for v in ref_yr.values())
-          + f"   median {ref_sc['median_year']:.0%} beats {ref_sc['beats']}/{ref_sc['years']} worst {ref_sc['worst_year']:.0%}")
+          + f"   median {ref_sc['median_year']:.0%} beats {ref_sc['beats']}/{ref_sc["n_years"]} worst {ref_sc['worst_year']:.0%}")
     n1 = {}
     for memes in (True, False):
         for lb in (14, 28):
@@ -309,13 +309,13 @@ def main() -> None:
                     sc["slice_final"] = sl[max(sl)]
                     n1[k] = {"memes": memes, "exits": ex, "years": yr, **sc}
                     print(f"  {k:<38}" + "".join(f"{v:>7.0%}" for v in yr.values())
-                          + f"   median {sc['median_year']:.0%} beats {sc['beats']}/{sc['years']} worst {sc['worst_year']:.0%}"
+                          + f"   median {sc['median_year']:.0%} beats {sc['beats']}/{sc["n_years"]} worst {sc['worst_year']:.0%}"
                           + f" {'PASS' if sc['pass'] else ''}", flush=True)
     vs = list(n1.values())
     med = {m: float(np.median([v[m] for v in vs])) for m in ("median_year", "beats", "worst_year")}
     spy_med = float(np.median(list(spy_yr.values())))
     share = sum(v["pass"] for v in vs) / len(vs)
-    n1_pass = (med["median_year"] >= spy_med + 0.05 and med["beats"] >= 0.6 * vs[0]["years"] and med["worst_year"] >= -0.40
+    n1_pass = (med["median_year"] >= spy_med + 0.05 and med["beats"] >= 0.6 * vs[0]["n_years"] and med["worst_year"] >= -0.40
                and med["median_year"] > ref_sc["median_year"] and share >= 2 / 3)
 
     def grp_med(f, key):

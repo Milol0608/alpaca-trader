@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
 
 import numpy as np
 import polars as pl
@@ -133,8 +133,9 @@ def year_marks(days: list[date], first: int) -> list[tuple[str, int, int]]:
     return out
 
 
-def main() -> None:
-    s = get_settings()
+def context(s):
+    """The G5 data: stock universe plus the extra ETFs and BTC/ETH sampled on stock days. Returns (ctx, etfs,
+    first, cut). Shared with trader.backtest.projections."""
     universe = pl.read_parquet(s.data_dir / "universe.parquet").select("month", "symbol")
     months = universe["month"].unique().to_list()
     extra = ETFS + COINS
@@ -155,8 +156,11 @@ def main() -> None:
     e = set(load_etfs(s.etfs_file)) | set(extra)
     first = next(i for i, d in enumerate(ctx.days) if d >= START)
     cut = next(i for i, d in enumerate(ctx.days) if d >= TEST)
+    return ctx, e, first, cut
 
-    F = {  # name: (family, cost bps, factory)
+
+def plans(e: set[str]) -> dict:
+    return {  # name: (family, cost bps, factory)
         "1a momentum top 10": ("1 momentum", 10, lambda: momentum(e, 10)),
         "1b momentum top 20": ("1 momentum", 10, lambda: momentum(e, 20)),
         "1c momentum top 20 liquid": ("1 momentum", 10, lambda: momentum(e, 20, True)),
@@ -185,6 +189,12 @@ def main() -> None:
         "R TQQQ buy-hold (hindsight)": ("ref", 5, lambda: hold("TQQQ")),
         "R BTC buy-hold": ("ref", 25, lambda: hold("BTC")),
     }
+
+
+def main() -> None:
+    s = get_settings()
+    ctx, e, first, cut = context(s)
+    F = plans(e)
     res, years = {}, None
     for k, (fam, bps, f) in F.items():
         r = run(ctx, f(), k, capital=200.0, cost_bps=float(bps), start_index=first)
