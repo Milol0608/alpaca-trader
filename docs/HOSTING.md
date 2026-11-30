@@ -15,6 +15,17 @@ GitHub's own `schedule:` never fired for the sister repo, so a free cron-job.org
 `ALPACA_PAPER_KEY_ID`, `ALPACA_PAPER_SECRET_KEY` (set by the owner with `gh secret set`), and `SEC_CONTACT_EMAIL`.
 There are no live keys anywhere, and the workflow pins `MODE=paper`.
 
+### F3 forward-test accounts (one paper account per arm)
+1. In the Alpaca dashboard (paper mode), click the account number at the top left and open a new paper account
+   for each arm, with a **$200** starting balance: one for **8b** (25% crypto trend + 75% SPY), one for **4b**
+   (50% momentum + 50% vol-targeted S&P). Paper trading includes crypto.
+2. In each new account, generate API keys.
+3. Add them as repository secrets yourself (the values never go through chat or files):
+   `gh secret set ALPACA_F3_8B_KEY_ID`, `gh secret set ALPACA_F3_8B_SECRET_KEY`,
+   `gh secret set ALPACA_F3_4B_KEY_ID`, `gh secret set ALPACA_F3_4B_SECRET_KEY` (each prompts for the value).
+4. Nothing else: the daily `paper` workflow runs both arms as separate jobs. An arm without keys shows a notice and
+   skips. Its first run buys the starting portfolio.
+
 ## Manual runs
 - Actions → paper → Run workflow. Tick **dry_run** to plan orders without sending them.
 - Or from a terminal: `gh workflow run paper --repo Milol0608/alpaca-trader -f dry_run=true`.

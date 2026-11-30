@@ -45,3 +45,47 @@ jobs:
           done
       - name: Paper trade
         run: uv run python -m trader.paper ${{ inputs.dry_run && '--dry-run' || '' }}
+
+  # F3 forward test (docs/RESEARCH.md, ADR 0004): one separate Alpaca paper account per arm, each with its own
+  # keys. Independent of the momentum job above: a failure here never blocks it. Until the owner adds an arm's
+  # secrets, that arm prints a notice and skips (green, not red).
+  f3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arm: 8b
+            key: 8B
+          - arm: 4b
+            key: 4B
+    env:
+      MODE: paper
+      DATA_FEED: sip
+      ALPACA_PAPER_KEY_ID: ${{ secrets[format('ALPACA_F3_{0}_KEY_ID', matrix.key)] }}
+      ALPACA_PAPER_SECRET_KEY: ${{ secrets[format('ALPACA_F3_{0}_SECRET_KEY', matrix.key)] }}
+    steps:
+      - name: Check this arm's secrets are present
+        id: keys
+        # Prints only whether each is set, never any part of it.
+        run: |
+          if [ -z "$ALPACA_PAPER_KEY_ID" ] || [ -z "$ALPACA_PAPER_SECRET_KEY" ]; then
+            echo "::notice::F3 arm ${{ matrix.arm }} skipped: add ALPACA_F3_${{ matrix.key }}_KEY_ID and ALPACA_F3_${{ matrix.key }}_SECRET_KEY (docs/HOSTING.md)"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "keys for arm ${{ matrix.arm }} are set"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7.0.1
+        if: steps.keys.outputs.ready == 'true'
+      - uses: astral-sh/setup-uv@v10.3.3
+        if: steps.keys.outputs.ready == 'true'
+        with:
+          enable-cache: true
+      - name: Install
+        if: steps.keys.outputs.ready == 'true'
+        run: uv sync --frozen --no-dev
+      - name: F3 arm ${{ matrix.arm }}
+        if: steps.keys.outputs.ready == 'true'
+        run: uv run python -m trader.f3 --arm ${{ matrix.arm }} ${{ inputs.dry_run && '--dry-run' || '' }}

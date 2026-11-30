@@ -109,13 +109,17 @@ def wait_for_fills(client: AlpacaClient, ids: set[str], timeout: float = 120, sl
         sleep(3)
 
 
+def is_crypto(symbol: str) -> bool:
+    return "/" in symbol
+
+
 def execute(client: AlpacaClient, p: Plan, *, tag: str, day: date, dry_run: bool, log=print,
-            sleep=time.sleep) -> list[dict]:
+            sleep=time.sleep, max_order_pct: float = 0.15) -> list[dict]:
     if PAPER_HOST not in str(client.trading.base_url):
         raise AlpacaError(f"refusing to trade: {client.trading.base_url} is not the paper host")
     for o in p.buys:
-        if o.notional is not None and o.notional > p.equity * 0.15 + 0.01:
-            raise AlpacaError(f"refusing: {o.symbol} order ${o.notional} exceeds 15% of equity")
+        if o.notional is not None and o.notional > p.equity * max_order_pct + 0.01:
+            raise AlpacaError(f"refusing: {o.symbol} order ${o.notional} exceeds {max_order_pct:.0%} of equity")
     if dry_run:
         for o in p.sells + p.buys:
             log(f"  DRY RUN {o.side:<4} {o.symbol:<6} {('all' if o.close_all else o.qty or f'${o.notional:.2f}')!s:<10} {o.reason}")
@@ -123,9 +127,10 @@ def execute(client: AlpacaClient, p: Plan, *, tag: str, day: date, dry_run: bool
     sent: list[dict] = []
     sell_ids = set()
     for o in p.sells:
-        cid = order_id(tag, day, o.symbol, "sell")
-        r = client.close_position(o.symbol) if o.close_all else client.submit_order(
-            symbol=o.symbol, side="sell", qty=f"{o.qty:.6f}", client_order_id=cid)
+        cid = order_id(tag, day, o.symbol.replace("/", ""), "sell")
+        tif = "gtc" if is_crypto(o.symbol) else "day"
+        r = client.close_position(o.symbol.replace("/", "")) if o.close_all else client.submit_order(
+            symbol=o.symbol, side="sell", qty=f"{o.qty:.6f}", client_order_id=cid, time_in_force=tif)
         sell_ids.add(r.get("client_order_id") or cid)
         sent.append(r)
         log(f"  sell {o.symbol:<6} {'all' if o.close_all else o.qty}  {o.reason}")
@@ -141,7 +146,8 @@ def execute(client: AlpacaClient, p: Plan, *, tag: str, day: date, dry_run: bool
             log(f"  skip buy {o.symbol}: only ${spendable:.2f} cash left")
             continue
         r = client.submit_order(symbol=o.symbol, side="buy", notional=f"{amount:.2f}",
-                                client_order_id=order_id(tag, day, o.symbol, "buy"))
+                                client_order_id=order_id(tag, day, o.symbol.replace("/", ""), "buy"),
+                                time_in_force="gtc" if is_crypto(o.symbol) else "day")
         spendable -= amount
         sent.append(r)
         log(f"  buy  {o.symbol:<6} ${amount:.2f}  {o.reason}")

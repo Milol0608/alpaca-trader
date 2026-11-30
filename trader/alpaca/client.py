@@ -129,10 +129,11 @@ class AlpacaClient:
         raise AlpacaError(f"{method} {path}: rate-limited {self.max_retries} times")
 
     def submit_order(self, *, symbol: str, side: str, client_order_id: str, notional: str | None = None,
-                     qty: str | None = None) -> dict[str, Any]:
+                     qty: str | None = None, time_in_force: str = "day") -> dict[str, Any]:
+        """Market order. Crypto pairs (BTC/USD) only accept gtc or ioc, not day (Alpaca docs, checked 2026-11-30)."""
         if (notional is None) == (qty is None):
             raise ValueError("give exactly one of notional or qty")
-        body: dict[str, Any] = {"symbol": symbol, "side": side, "type": "market", "time_in_force": "day",
+        body: dict[str, Any] = {"symbol": symbol, "side": side, "type": "market", "time_in_force": time_in_force,
                                 "client_order_id": client_order_id[:128]}
         body["notional" if notional is not None else "qty"] = notional if notional is not None else qty
         return self._write("POST", "/v2/orders", body=body)
