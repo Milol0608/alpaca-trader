@@ -1215,3 +1215,24 @@ money from 2025 on (−1.6% to −8.8% a trade). FAIL.
   slot only if that variant's mean net trade is > 0 with the bootstrap 95% CI above zero.
 - **Expected pace, stated now:** about 10 qualifying Mondays a year at X > 2% (60 since 2020-09), so a 40-trade
   verdict takes about 4 years. This is a cheap watch, not a strategy.
+
+## Re-score without the 2017 crypto bubble (owner's request, 2026-11-30; post-hoc check, bar unchanged)
+- **Why:** 2017 (crypto ~25×) is unlikely to repeat soon and dominated every crypto total. The owner asked to judge on
+  the years after it. This was decided after seeing results, so it's a robustness check, not a new test.
+- **2018 → now (9 periods), ADR 0004 bar:** only **two** pass, both already F3 arms:
+  - 4b 50% momentum + 50% vol sleeve: typical year 36% (SPY 18%), beats SPY 7/9, worst −21%, $200 → $1,271
+    (SPY $615).
+  - 8b 25% crypto trend + 75% SPY: 34%, 7/9, worst −18%, $1,230.
+  - Dropped out: 100% crypto trend (beats SPY 5/9), vol target 25% and 30% (5/9), and the four lucky N1 settings.
+- **2022 → now (5 periods, after the 2020–21 crypto boom too):**
+  - 4b still passes (27% vs 18%, 4/5, worst −21%, $465 vs SPY $324).
+  - 8b does not: its typical year equals SPY's 18%, though it beat SPY 4/5.
+  - G4 / old F2 (25%, 3/5) and 2× rotation top 2 (36%, 3/5) pass on these few years only. Five periods are too few
+    to promote anything, and both failed the full test.
+- **One-year projections built only from 2022+ months ($200):**
+  - 4b: worst 5% $159, typical $248, best 5% $404; beats SPY in 71% of paths.
+  - 8b: $180 / $231 / $304; 63%.
+  - SPY: $180 / $226 / $275.
+- **Reading:** most of crypto's edge came from the 2017 and 2020–21 booms. The momentum + vol-targeted S&P mix (4b)
+  is the most robust strategy we have. Both F3 arms stay as registered, and nothing changes in the forward test.
+  Script: `trader/backtest/projections.py` (now also writes the 2022+ projections).

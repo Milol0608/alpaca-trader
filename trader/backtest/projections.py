@@ -25,6 +25,7 @@ from trader.config import get_settings
 from trader.data.bars import load_bars
 
 FROM = date(2018, 1, 1)
+STRICT = date(2022, 1, 1)
 PATHS, BLOCK, SEED = 5000, 3, 11
 LEADERS = ["8b 25% crypto trend + 75% SPY", "4b 50% mom + sleeve 25%", "3c vol target 30% cap3", "3b vol target 25% cap3",
            "8a crypto trend 100%", "4a G4: 30% mom + sleeve 16% (F2)", "2c 3x S&P trend MA150", "5a 55 UPRO / 45 TMF",
@@ -40,10 +41,11 @@ def month_returns_from_series(series: dict[date, float]) -> dict[tuple[int, int]
     return {k: last[k] / last[p] - 1 for p, k in zip(keys, keys[1:])}
 
 
-def project(m: dict[tuple[int, int], np.ndarray], deposit: float = 0.0, months: int = 12) -> dict[str, dict]:
+def project(m: dict[tuple[int, int], np.ndarray], deposit: float = 0.0, months: int = 12,
+            start: date = FROM) -> dict[str, dict]:
     """Paired block bootstrap: every strategy uses the same resampled months as SPY."""
     keys = sorted(set.intersection(*[set(v) for v in m.values()]))
-    keys = [k for k in keys if k >= (FROM.year, FROM.month)]
+    keys = [k for k in keys if k >= (start.year, start.month)]
     arr = {name: np.array([v[k] for k in keys]) for name, v in m.items()}
     rng = np.random.default_rng(SEED)
     n = len(keys)
@@ -120,8 +122,11 @@ def main() -> None:
     spy = dict(zip(spy_df["d"].to_list(), spy_df["close"].to_list()))
     lb, top, ex = 28, 3, "none"
     m[f"N1 {N1_BEST} (25% + 75% SPY)"] = month_returns_from_series(ns.mix_with_spy(ns.n1_sim(days, px, lb, top, ex, True), spy))
-    proj = {"lump": project(m), "with_50_month": project(m, deposit=50.0)}
-    for k, v in proj["lump"].items():
+    proj = {"lump": project(m), "with_50_month": project(m, deposit=50.0),
+            # stricter check asked for by the owner: after the 2020-21 crypto boom too
+            "lump_2022": project(m, start=STRICT), "with_50_month_2022": project(m, deposit=50.0, start=STRICT)}
+    for k, v in proj["lump_2022"].items():
+        print("2022+ ", end="")
         print(f"{k:<46} worst5 ${v['worst5']:>5,.0f} typical ${v['typical']:>5,.0f} best5 ${v['best5']:>5,.0f} "
               f"P(loss) {v['p_loss']:.0%} P(>SPY) {v['p_beat_spy']:.0%}")
     json.dump({"rows": rows, "spy_years": spy_years, "projections": proj, "from": str(FROM), "paths": PATHS},

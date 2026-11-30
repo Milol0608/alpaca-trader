@@ -221,6 +221,8 @@ that pauses rather than stops; market making with resting orders (0% maker fee);
 - **N1–N3 new strategies (2026-11-30): all FAIL.** Coin-rotation momentum never beat the simple BTC+ETH trend slice;
   memecoins didn't reliably help; stop-loss / take-profit exits cut returns; BTC→memecoin lead-lag lost from 2025.
   Weekend-BTC → Monday crypto stocks averaged +0.9% to +2.1% a trade but on too few trades to prove (lead only).
+- **Re-scored without 2017 (owner's request, 2026-11-30):** only 4b (50% momentum + 50% vol-targeted S&P) and 8b
+  (25% crypto trend + 75% SPY) pass on 2018+; from 2022 only 4b clearly does. 4b is the most robust strategy we have.
 - **D1 Kalshi decider (trained model, with/without forecasts): FAIL.** With forecasts it made $26.51 vs B1's $13.20
   on Aug–Nov at 1 contract, but its 95% range includes zero. B1 stays. Could be shadow-logged.
 - **D2 stock decider: D2a (no news) FAIL**, worse than plain momentum. **D2b (GDELT news) not run:** GDELT blocked
