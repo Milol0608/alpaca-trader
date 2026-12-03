@@ -1326,3 +1326,11 @@ money from 2025 on (−1.6% to −8.8% a trade). FAIL.
   - Candidates are MR passes and plain strategies that already passed. No fixed number; a slot may stay empty.
   - At most one pick per group of strategies whose weekly returns correlate above 0.8.
   - An MX-only result is never picked directly.
+
+## F3 amendment 2 (2026-12-02): 4b simulated, not a paper account (owner's choice)
+- Alpaca allows 3 paper accounts: momentum (existing), 8a and 8b. The owner chose to keep all three and run **4b** as
+  a simulated $200 track in the daily report (`trader/paper.py`), not to swap out momentum or 8a.
+- 4b simulation: the G5 rule (`g5_tournament.m50`) through the same engine, 10 bps costs, first decision at the
+  close of Monday 2026-12-07. It uses its own data context with SSO/BIL added, so the momentum account's data and
+  picks are unchanged. Stop rule: 30% below its peak. Review at 12 months as F3.
+- Difference from a real paper account: fills are simulated at the next open, not Alpaca paper fills.

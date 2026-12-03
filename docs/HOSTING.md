@@ -17,14 +17,16 @@ There are no live keys anywhere, and the workflow pins `MODE=paper`.
 
 ### F3 forward-test accounts (one paper account per arm)
 1. In the Alpaca dashboard (paper mode), click the account number at the top left and open a new paper account
-   for each arm, with a **$200** starting balance: **8a** (100% crypto trend), **8b** (25% crypto trend + 75% SPY)
-   and **4b** (50% momentum + 50% vol-targeted S&P). Three new accounts. Paper trading includes crypto.
+   for each arm, with a **$200** starting balance: **8a** (100% crypto trend) and **8b** (25% crypto trend + 75% SPY).
+   Two new accounts (Alpaca allows 3 paper accounts in all, and the momentum account is the third). Paper trading
+   includes crypto. **4b** (50% momentum + 50% vol-targeted S&P) has no account: it is simulated in the daily report
+   (`trader/paper.py`, from 2026-12-07), owner's choice 2026-12-02.
 2. In each new account, generate API keys.
 3. Add them as repository secrets yourself (the values never go through chat or files):
    `gh secret set ALPACA_F3_8A_KEY_ID`, `gh secret set ALPACA_F3_8A_SECRET_KEY`,
-   `gh secret set ALPACA_F3_8B_KEY_ID`, `gh secret set ALPACA_F3_8B_SECRET_KEY`,
-   `gh secret set ALPACA_F3_4B_KEY_ID`, `gh secret set ALPACA_F3_4B_SECRET_KEY` (each prompts for the value).
-4. Nothing else: the daily `paper` workflow runs all three arms as separate jobs. An arm without keys shows a notice and
+   `gh secret set ALPACA_F3_8B_KEY_ID`, `gh secret set ALPACA_F3_8B_SECRET_KEY`
+   (each prompts for the value).
+4. Nothing else: the daily `paper` workflow runs both arms as separate jobs. An arm without keys shows a notice and
    skips. Its first run buys the starting portfolio.
 
 ## Manual runs

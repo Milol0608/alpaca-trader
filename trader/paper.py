@@ -20,18 +20,23 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import numpy as np
+import polars as pl
 
 from trader.alpaca.client import client_from_settings
 from trader.backtest import strategies as st
 from trader.backtest.engine import Window, build_context, run
 from trader.config import Mode, get_settings
 from trader.data.universe import load_etfs
-from trader.live.data import live_inputs
+from trader.live.data import fetch_daily, live_inputs
 from trader.live.rebalance import already_ran_today, execute, plan
 
 NY = ZoneInfo("America/New_York")
 TAG = "mom"                       # client_order_id prefix for the momentum paper account
 TRACK_START = date(2026, 11, 23)  # forward tracking decides at this day's close, trades from Nov 24
+# F3 arm 4b has no paper account (Alpaca allows 3: momentum, 8a, 8b), so it is forward-tracked here as a simulation,
+# owner's choice 2026-12-02. First decision at the close of Monday Dec 7 (4b decides weekly), trades from Dec 8.
+F3_SIM_START = date(2026, 12, 7)
+F3_SIM_EXTRA = ["SSO", "BIL"]      # 4b's sleeve funds; not universe members, so fetched separately
 log = logging.getLogger("paper")
 
 
@@ -76,6 +81,15 @@ def main() -> None:
         history, universe, assets = live_inputs(client, today, etfs, feed=s.data_feed, size=s.universe_size,
                                            min_price=s.universe_min_price, lookback=s.universe_lookback_days)
         ctx = build_context(history, universe, today - timedelta(days=400), today - timedelta(days=1))
+        # a separate context for the 4b simulation, so the momentum account's data and picks stay exactly as before
+        extra = fetch_daily(client, F3_SIM_EXTRA, today - timedelta(days=400), today - timedelta(days=1), s.data_feed)
+        months = universe["month"].unique().to_list()
+        uni_4b = pl.concat([universe.select("month", "symbol"),
+                            pl.DataFrame({"month": [m for m in months for _ in F3_SIM_EXTRA],
+                                          "symbol": [x for _ in months for x in F3_SIM_EXTRA]})
+                            .cast(universe.select("month", "symbol").schema)]).unique()
+        ctx_4b = build_context(pl.concat([history, extra]), uni_4b, today - timedelta(days=400),
+                               today - timedelta(days=1))
         acct = client.account()
         positions = client.positions()
         orders = client.orders(status="all", limit=500)
@@ -124,6 +138,27 @@ def main() -> None:
             lines.append(f"| {name} | ${v:.2f} | {v / 200 - 1:+.1%} |")
         lines.append(f"\nThrough the close of {ctx.days[-1]}. Simulated fills at the next open; the paper account's "
                      "real fills differ slightly.")
+
+    # ---- F3 arm 4b, simulated (no paper account) ----
+    from trader.backtest.g5_tournament import m50
+
+    lines += ["", f"## F3 arm 4b, simulated (no account): 50% momentum + 50% vol-targeted S&P, $200 from "
+              f"{F3_SIM_START}", ""]
+    first_4b = next((k for k, d in enumerate(ctx_4b.days) if d >= F3_SIM_START), None)
+    if first_4b is None or first_4b >= len(ctx_4b.days) - 1:
+        lines.append(f"Starts at the close of {F3_SIM_START}; no trading days yet.")
+    else:
+        sim = run(ctx_4b, m50(set(etfs) | set(F3_SIM_EXTRA)), "4b", capital=200.0, cost_bps=10.0,
+                  start_index=first_4b)
+        k = ctx_4b.col("SPY")
+        v = float(sim.equity[-1])
+        spy_ret = float(ctx_4b.close[-1, k] / ctx_4b.close[first_4b, k] - 1)
+        peak = float(np.max(sim.equity[first_4b:]))
+        lines += ["| strategy | value | return | below peak |", "|---|---|---|---|",
+                  f"| 4b (simulated) | ${v:.2f} | {v / 200 - 1:+.1%} | {1 - v / peak:.0%} |",
+                  f"| SPY, same dates | ${200 * (1 + spy_ret):.2f} | {spy_ret:+.1%} | |",
+                  f"\nThrough the close of {ctx_4b.days[-1]}. Same engine and 10 bps costs as the G5 backtest; "
+                  "stop rule: 30% below its peak."]
 
     text = "\n".join(lines)
     print(text)

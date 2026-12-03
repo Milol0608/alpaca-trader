@@ -60,8 +60,7 @@ jobs:
             key: 8A
           - arm: 8b
             key: 8B
-          - arm: 4b
-            key: 4B
+          # 4b has no account (Alpaca allows 3 paper accounts); it is simulated inside trader/paper.py instead.
     env:
       MODE: paper
       DATA_FEED: sip
