@@ -43,11 +43,11 @@ jobs:
             if [ -z "${!v}" ]; then echo "::error::Add the $v repository secret (see docs/HOSTING.md)"; exit 1; fi
             echo "$v is set"
           done
-      - name: Paper trade
+      - name: Daily report (no account; the momentum account was deleted 2026-12-03)
         run: uv run python -m trader.paper ${{ inputs.dry_run && '--dry-run' || '' }}
 
   # F3 forward test (docs/RESEARCH.md, ADR 0004): one separate Alpaca paper account per arm, each with its own
-  # keys. Independent of the momentum job above: a failure here never blocks it. Until the owner adds an arm's
+  # keys. Independent of the report job above: a failure here never blocks it. Until the owner adds an arm's
   # secrets, that arm prints a notice and skips (green, not red).
   f3:
     runs-on: ubuntu-latest
@@ -57,22 +57,27 @@ jobs:
       matrix:
         include:
           - arm: 8a
-            key: 8A
+            id_secret: ALPACA_F3_8A_KEY_ID
+            key_secret: ALPACA_F3_8A_SECRET_KEY
           - arm: 8b
-            key: 8B
-          # 4b has no account (Alpaca allows 3 paper accounts); it is simulated inside trader/paper.py instead.
+            id_secret: ALPACA_F3_8B_KEY_ID
+            key_secret: ALPACA_F3_8B_SECRET_KEY
+          # 4b took over the deleted momentum account's slot (owner, 2026-12-03), so it uses those key names.
+          - arm: 4b
+            id_secret: ALPACA_PAPER_KEY_ID
+            key_secret: ALPACA_PAPER_SECRET_KEY
     env:
       MODE: paper
       DATA_FEED: sip
-      ALPACA_PAPER_KEY_ID: ${{ secrets[format('ALPACA_F3_{0}_KEY_ID', matrix.key)] }}
-      ALPACA_PAPER_SECRET_KEY: ${{ secrets[format('ALPACA_F3_{0}_SECRET_KEY', matrix.key)] }}
+      ALPACA_PAPER_KEY_ID: ${{ secrets[matrix.id_secret] }}
+      ALPACA_PAPER_SECRET_KEY: ${{ secrets[matrix.key_secret] }}
     steps:
       - name: Check this arm's secrets are present
         id: keys
         # Prints only whether each is set, never any part of it.
         run: |
           if [ -z "$ALPACA_PAPER_KEY_ID" ] || [ -z "$ALPACA_PAPER_SECRET_KEY" ]; then
-            echo "::notice::F3 arm ${{ matrix.arm }} skipped: add ALPACA_F3_${{ matrix.key }}_KEY_ID and ALPACA_F3_${{ matrix.key }}_SECRET_KEY (docs/HOSTING.md)"
+            echo "::notice::F3 arm ${{ matrix.arm }} skipped: add ${{ matrix.id_secret }} and ${{ matrix.key_secret }} (docs/HOSTING.md)"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "keys for arm ${{ matrix.arm }} are set"

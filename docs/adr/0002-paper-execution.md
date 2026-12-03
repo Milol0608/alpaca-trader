@@ -38,4 +38,5 @@ $1 minimum. A double trigger, a network error or a bug must never place duplicat
 - A month's first weekday run may fall on a holiday. The market-closed check then skips it, and the next run does it.
 
 ## Status
-Accepted, 2026-11-24.
+Accepted, 2026-11-24. The momentum paper account was deleted on 2026-12-03 (accident); its slot now runs F3 arm
+4b and `trader/paper.py` is report-only (RESEARCH.md F3 amendment 3).

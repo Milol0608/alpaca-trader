@@ -40,8 +40,9 @@ strategy; V1 gap logger (unmerged branch); K7/K8 screens in progress (results go
   SPY's + 5 pts, beats SPY in ≥ 60% of years, no year below −40%. Forward test F3 (25% crypto trend + 75% SPY;
   50% momentum + 50% vol sleeve) is built (`trader/f3.py`, jobs in the daily `paper` workflow, one new $200 paper
   account per arm), plus a third arm **8a** (100% crypto trend) added by the owner although it failed the bar (ADR 0005).
-  Alpaca allows 3 paper accounts: momentum, 8a, 8b (secrets added 2026-12-02). 4b runs as a simulated $200 track
-  in the daily report from 2026-12-07 (owner's choice). The original bar below is history.
+  Alpaca allows 3 paper accounts: 8a, 8b (secrets added 2026-12-02) and 4b. The momentum account was deleted by
+  accident on 2026-12-03; the owner gave its slot to 4b (real $200 paper account, keys in `ALPACA_PAPER_*`), and
+  momentum 12-1 is now only a simulated line in the report-only daily report. The original bar below is history.
 - **The goal every test is judged against:** beat buy-and-hold SPY after costs, *risk-adjusted* (higher Sharpe),
   out of sample, with a **worst drop under 35%** (about SPY's own worst in the test period). For Kalshi: beat the
   market price after real fees, out of sample. "X% in a month" is not a goal; a backtest showing it is a bug.

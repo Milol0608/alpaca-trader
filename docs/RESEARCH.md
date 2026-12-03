@@ -1334,3 +1334,13 @@ money from 2025 on (−1.6% to −8.8% a trade). FAIL.
   close of Monday 2026-12-07. It uses its own data context with SSO/BIL added, so the momentum account's data and
   picks are unchanged. Stop rule: 30% below its peak. Review at 12 months as F3.
 - Difference from a real paper account: fills are simulated at the next open, not Alpaca paper fills.
+
+## F3 amendment 3 (2026-12-03): 4b gets a real paper account (owner's choice)
+- The momentum paper account was deleted by accident on 2026-12-03. The owner gave its slot to **4b**, so 4b now
+  runs as a real $200 Alpaca paper account through `trader.f3 --arm 4b` (weekly, same rule as the other F3 arms),
+  using the secret names `ALPACA_PAPER_KEY_ID` / `ALPACA_PAPER_SECRET_KEY`. Amendment 2's simulation never started
+  (it was due to begin 2026-12-07) and is removed.
+- The momentum account's forward record ends 2026-12-02 (+9.8% simulated line vs SPY +3.3% since 2026-11-23, through
+  the close of 2026-12-01). From now on momentum 12-1 is only a simulated line in the daily report, which is
+  report-only (`trader/paper.py`: market data only, cannot place orders).
+- 4b's rule, stop rule (30% below its peak) and 12-month review are unchanged.

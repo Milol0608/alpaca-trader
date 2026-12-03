@@ -22,7 +22,7 @@ Accepted 2026-11-30 (owner: "we will pass the 2nd 3rd and 4th up to paper right 
   Rejected.
 
 ## Consequences
-- Alpaca allows 3 paper accounts, so: momentum, 8a and 8b. 4b runs as a simulation in the daily report instead
-  (owner's choice, 2026-12-02; RESEARCH.md F3 amendment 2).
+- Alpaca allows 3 paper accounts, so: momentum, 8a and 8b, with 4b simulated (2026-12-02, F3 amendment 2). The
+  momentum account was deleted on 2026-12-03 and its slot now runs 4b as a real account (F3 amendment 3).
 - If 8a does well on paper, that alone doesn't make it a pass: one year of crypto can be a boom year. It would
   still need a full year-by-year pass before any real money.
