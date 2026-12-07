@@ -81,6 +81,10 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "keys for arm ${{ matrix.arm }} are set"
+            # Shape only (yes/no and lengths), to tell a swapped or mis-pasted pair from a wrong one. No characters.
+            case "$ALPACA_PAPER_KEY_ID" in PK*) pk=yes ;; *) pk=no ;; esac
+            case "$ALPACA_PAPER_KEY_ID$ALPACA_PAPER_SECRET_KEY" in *[[:space:]]*) ws=yes ;; *) ws=no ;; esac
+            echo "key id starts with PK: $pk; key id length ${#ALPACA_PAPER_KEY_ID}; secret length ${#ALPACA_PAPER_SECRET_KEY}; spaces or line breaks: $ws"
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/checkout@v7.0.1
